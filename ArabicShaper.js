@@ -48,7 +48,7 @@ var charsMap = [
 		/* (arabic edit):
 		 	-added missing forms in Alef_MAKSURA
 		*/
-		[ 0x0649, 0xFEEF, 0xFBE8, 0xFBE9, 0xFBFD ], /* ALEF_MAKSURA */
+		[ 0x0649, 0xFEEF, 0xFBE8, 0xFBE9, 0xFEF0 ], /* ALEF_MAKSURA */
 		[ 0x064A, 0xFEF1, 0xFEF3, 0xFEF4, 0xFEF2 ], /* YEH Arabic */
 
 		/* (arabic edit):
