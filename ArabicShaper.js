@@ -201,7 +201,9 @@ function convertArabic(normal) {
 			}
 
 			// /* Combinations */
-			if ( current == 0x0644 && next != null &&
+			/* a ZWJ between the lam and the alef keeps them apart: Unicode 23.2 says a joiner
+			   prevents ligature formation, so only the joined forms are correct there */
+			if ( current == 0x0644 && next != null && !nextJoiner &&
 				( next == 0x0622 || next == 0x0623 || next == 0x0625 || next == 0x0627) ) {
 				
 				combcrep = GetCombCharRep(current, next);
