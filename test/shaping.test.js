@@ -60,3 +60,14 @@ test('the Persian shaper shares the same joining rules', () => {
 	assert.equal(shape(PersianShaper, '\u067E\u067E'), 'FB58 FB57');
 	assert.equal(shape(PersianShaper, '\u067E\u200D\u067E'), 'FB58 200D FB57');
 });
+
+test('a final Farsi yeh keeps its own final form', () => {
+	// U+FBFD is ARABIC LETTER FARSI YEH FINAL FORM. The table used to point at the ALEF
+	// MAKSURA final form here, which draws a dotless final yeh.
+	assert.equal(shape(ArabicShaper, '\u0628\u06CC'), 'FE91 FBFD');
+	assert.equal(shape(ArabicShaper, '\u06CC'), 'FBFC');
+});
+
+test('the two tables agree on the Farsi yeh', () => {
+	assert.equal(shape(ArabicShaper, '\u0628\u06CC'), shape(PersianShaper, '\u0628\u06CC'));
+});
