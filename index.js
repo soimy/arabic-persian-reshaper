@@ -1,4 +1,2 @@
-module.exports = {
-    PersianShaper: require("./PersianShaper"),
-    ArabicShaper: require("./ArabicShaper")
-}
+exports.PersianShaper = require("./PersianShaper");
+exports.ArabicShaper = require("./ArabicShaper");
