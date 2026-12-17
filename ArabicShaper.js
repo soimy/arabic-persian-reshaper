@@ -51,12 +51,11 @@ var charsMap = [
 		[ 0x0649, 0xFEEF, 0xFBE8, 0xFBE9, 0xFEF0 ], /* ALEF_MAKSURA */
 		[ 0x064A, 0xFEF1, 0xFEF3, 0xFEF4, 0xFEF2 ], /* YEH Arabic */
 
-		/* (arabic edit):
-			-there's a bug/oversight in JavaScript where the fianl form of Alef_MAKSURA should be 1640 instead it is 1709
-			the same as YEH Farsi. so I changed the YEH Farsi final form value from 0xFBFD to 0xFEF0
-			to point to the final form of ALEF_MAKSURA in the Arabic font.
-		*/
-		[ 0x06CC, 0xFBFC, 0xFBFE, 0xFBFF, 0xFEF0 ], /* YEH Farsi */
+		/* YEH Farsi used to point at the ALEF MAKSURA final form (0xFEF0), because this table
+		   mapped ALEF_MAKSURA to 0xFBFD and the two names had to be swapped for the Arabic font
+		   to draw them. ALEF_MAKSURA now carries its own final form, so the swap only costs the
+		   two dots under a final Farsi yeh: U+FBFD is ARABIC LETTER FARSI YEH FINAL FORM. */
+		[ 0x06CC, 0xFBFC, 0xFBFE, 0xFBFF, 0xFBFD ], /* YEH Farsi */
 		[ 0x0686, 0xFB7A, 0xFB7C, 0xFB7D, 0xFB7B ], /* CHEH */
 		[ 0x067E, 0xFB56, 0xFB58, 0xFB59, 0xFB57 ],
 		[ 0x06AF, 0xFB92, 0xFB94, 0xFB95, 0xFB93 ],
@@ -136,6 +135,10 @@ function IsTransparent(c) {
 	return false;
 }
 
+function IsJoinCausing(c) {
+	return c == 0x200D; /* ZERO WIDTH JOINER, joining type C */
+}
+
 function convertArabic(normal) {
 	var crep,
 		combcrep,
@@ -154,16 +157,23 @@ function convertArabic(normal) {
 				So, ignore all the transparent characters that are BEFORE the
 				current character.
 				*/
+			var prevJoiner = false;
 			for ( ; prevID >= 0 ; --prevID ) {
-				if ( !IsTransparent( normal.charCodeAt(prevID) ) ) {
-					break;
+				if ( IsTransparent( normal.charCodeAt(prevID) ) ) {
+					continue;
 				}
+				if ( IsJoinCausing( normal.charCodeAt(prevID) ) ) {
+					prevJoiner = true;
+					continue;
+				}
+				break;
 			}
 
 			prev = ( prevID >= 0 ) ? normal.charCodeAt(prevID) : null;
 			crep = prev ? GetCharRep( prev ) : false;
 			if( crep[2] == null && crep[3] == null ) {
-				prev = null;
+				/* a ZWJ joins to the letter on its left even when that letter cannot join forward */
+				prev = prevJoiner ? 0x200D : null;
 			}
 
 			/*
@@ -171,20 +181,29 @@ function convertArabic(normal) {
 				So, ignore all the transparent characters that are AFTER the
 				current character.
 				*/
+			var nextJoiner = false;
 			for ( ; nextID < normal.length ; ++nextID ) {
-				if ( !IsTransparent( normal.charCodeAt(nextID) ) ) {
-					break;
+				if ( IsTransparent( normal.charCodeAt(nextID) ) ) {
+					continue;
 				}
+				if ( IsJoinCausing( normal.charCodeAt(nextID) ) ) {
+					nextJoiner = true;
+					continue;
+				}
+				break;
 			}
 
-			next = ( nextID <= normal.length ) ? normal.charCodeAt(nextID) : null;
+			next = ( nextID < normal.length ) ? normal.charCodeAt(nextID) : null;
 			crep = next ? GetCharRep( next ) : false;
 			if( crep[3] == null && crep[4] == null ) {
-				next = null;
+				/* a trailing ZWJ still joins to the letter on its right */
+				next = nextJoiner ? 0x200D : null;
 			}
 
 			// /* Combinations */
-			if ( current == 0x0644 && next != null &&
+			/* a ZWJ between the lam and the alef keeps them apart: Unicode 23.2 says a joiner
+			   prevents ligature formation, so only the joined forms are correct there */
+			if ( current == 0x0644 && next != null && !nextJoiner &&
 				( next == 0x0622 || next == 0x0623 || next == 0x0625 || next == 0x0627) ) {
 				
 				combcrep = GetCombCharRep(current, next);
@@ -193,7 +212,11 @@ function convertArabic(normal) {
 				} else {
 					shaped += String.fromCharCode(combcrep[1]);
 				}
-					i = i+1;
+				/* the marks between the lam and the alef are transparent and belong after the ligature */
+				for ( var j = i + 1 ; j < nextID ; ++j ) {
+					shaped += String.fromCharCode(normal.charCodeAt(j));
+				}
+				i = nextID;
 				continue;
 			}
 			

@@ -122,6 +122,10 @@ function IsTransparent(c) {
 	return false;
 }
 
+function IsJoinCausing(c) {
+	return c == 0x200D; /* ZERO WIDTH JOINER, joining type C */
+}
+
 function convertArabic(normal) {
 	var crep,
 		combcrep,
@@ -140,16 +144,23 @@ function convertArabic(normal) {
 				So, ignore all the transparent characters that are BEFORE the
 				current character.
 				*/
+			var prevJoiner = false;
 			for ( ; prevID >= 0 ; --prevID ) {
-				if ( !IsTransparent( normal.charCodeAt(prevID) ) ) {
-					break;
+				if ( IsTransparent( normal.charCodeAt(prevID) ) ) {
+					continue;
 				}
+				if ( IsJoinCausing( normal.charCodeAt(prevID) ) ) {
+					prevJoiner = true;
+					continue;
+				}
+				break;
 			}
 
 			prev = ( prevID >= 0 ) ? normal.charCodeAt(prevID) : null;
 			crep = prev ? GetCharRep( prev ) : false;
 			if( crep[2] == null && crep[3] == null ) {
-				prev = null;
+				/* a ZWJ joins to the letter on its left even when that letter cannot join forward */
+				prev = prevJoiner ? 0x200D : null;
 			}
 
 			/*
@@ -157,20 +168,29 @@ function convertArabic(normal) {
 				So, ignore all the transparent characters that are AFTER the
 				current character.
 				*/
+			var nextJoiner = false;
 			for ( ; nextID < normal.length ; ++nextID ) {
-				if ( !IsTransparent( normal.charCodeAt(nextID) ) ) {
-					break;
+				if ( IsTransparent( normal.charCodeAt(nextID) ) ) {
+					continue;
 				}
+				if ( IsJoinCausing( normal.charCodeAt(nextID) ) ) {
+					nextJoiner = true;
+					continue;
+				}
+				break;
 			}
 
-			next = ( nextID <= normal.length ) ? normal.charCodeAt(nextID) : null;
+			next = ( nextID < normal.length ) ? normal.charCodeAt(nextID) : null;
 			crep = next ? GetCharRep( next ) : false;
 			if( crep[3] == null && crep[4] == null ) {
-				next = null;
+				/* a trailing ZWJ still joins to the letter on its right */
+				next = nextJoiner ? 0x200D : null;
 			}
 
 			// /* Combinations */
-			if ( current == 0x0644 && next != null &&
+			/* a ZWJ between the lam and the alef keeps them apart: Unicode 23.2 says a joiner
+			   prevents ligature formation, so only the joined forms are correct there */
+			if ( current == 0x0644 && next != null && !nextJoiner &&
 				( next == 0x0622 || next == 0x0623 || next == 0x0625 || next == 0x0627) ) {
 				combcrep = GetCombCharRep(current, next);
 				if ( prev != null ) {
@@ -178,7 +198,11 @@ function convertArabic(normal) {
 				} else {
 					shaped += String.fromCharCode(combcrep[1]);
 				}
-					i = i+1;
+				/* the marks between the lam and the alef are transparent and belong after the ligature */
+				for ( var j = i + 1 ; j < nextID ; ++j ) {
+					shaped += String.fromCharCode(normal.charCodeAt(j));
+				}
+				i = nextID;
 				continue;
 			}
 			
