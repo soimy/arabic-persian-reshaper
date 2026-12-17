@@ -36,6 +36,22 @@ test('lam and alef without a mark form the isolated ligature', () => {
 	assert.equal(shape(ArabicShaper, '\u0644\u0627'), 'FEFB');
 });
 
+test('a ZWJ between lam and alef prevents the ligature', () => {
+	// Unicode 23.2: ZWJ between two Arabic characters prevents ligature formation.
+	// The lam and the alef keep their joined forms and the joiner stays between them.
+	assert.equal(shape(ArabicShaper, '\u0644\u200D\u0627'), 'FEDF 200D FE8E');
+	assert.equal(shape(PersianShaper, '\u0644\u200D\u0627'), 'FEDF 200D FE8E');
+	assert.equal(
+		codePoints(ArabicShaper.convertArabicBack(ArabicShaper.convertArabic('\u0644\u200D\u0627'))),
+		'0644 200D 0627'
+	);
+});
+
+test('a mark and a ZWJ between lam and alef still prevent the ligature', () => {
+	assert.equal(shape(ArabicShaper, '\u0644\u064E\u200D\u0627'), 'FEDF 064E 200D FE8E');
+	assert.equal(shape(PersianShaper, '\u0644\u064E\u200D\u0627'), 'FEDF 064E 200D FE8E');
+});
+
 test('a mark between two letters is kept', () => {
 	assert.equal(shape(ArabicShaper, '\u0628\u064E\u0628'), 'FE91 064E FE90');
 });
