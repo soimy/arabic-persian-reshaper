@@ -1,5 +1,6 @@
 const test = require('node:test');
-const assert = require('node:assert');
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
 
 const { ArabicShaper, PersianShaper } = require('../index.js');
 
@@ -86,4 +87,52 @@ test('a final Farsi yeh keeps its own final form', () => {
 
 test('the two tables agree on the Farsi yeh', () => {
 	assert.equal(shape(ArabicShaper, '\u0628\u06CC'), shape(PersianShaper, '\u0628\u06CC'));
+});
+
+test('Persian keeps lam and modified alefs as separate joined letters', () => {
+	const text = 'لآ لأ لإ بل\u064Eأ';
+	const shaped = PersianShaper.convertArabic(text);
+	assert.equal(codePoints(shaped), 'FEDF FE82 0020 FEDF FE84 0020 FEDF FE88 0020 FE91 FEE0 064E FE84');
+	assert.equal(PersianShaper.convertArabicBack(shaped), text);
+});
+
+test('Arabic expands all four lam-alef ligatures in both positions', () => {
+	for (const [pair, isolated, final] of [
+		['لآ', 'FEF5', 'FEF6'],
+		['لأ', 'FEF7', 'FEF8'],
+		['لإ', 'FEF9', 'FEFA'],
+		['لا', 'FEFB', 'FEFC'],
+	]) {
+		const text = pair + ' ب' + pair;
+		const shaped = ArabicShaper.convertArabic(text);
+		assert.equal(codePoints(shaped), `${isolated} 0020 FE91 ${final}`);
+		assert.equal(ArabicShaper.convertArabicBack(shaped), text);
+	}
+	assert.equal(PersianShaper.convertArabicBack('\uFEF7\uFEFC'), '\uFEF7لا');
+});
+
+test('both shapers preserve the letters in the bundled font sample', () => {
+	const sample = readFileSync(require.resolve('../charset.arabic.txt'), 'utf8');
+	for (const shaper of [ArabicShaper, PersianShaper]) {
+		const shaped = shaper.convertArabic(sample);
+		assert.equal(shaped.normalize('NFKC'), sample.normalize('NFKC'));
+		assert.equal(shaper.convertArabicBack(shaped), sample);
+	}
+});
+
+test('only Arabic joins alef maksura to the next letter', () => {
+	assert.equal(shape(ArabicShaper, 'ىبىب'), 'FBE8 FE92 FBE9 FE90');
+	assert.equal(shape(PersianShaper, 'ىبىب'), 'FEEF FE91 FEF0 FE8F');
+	assert.equal(ArabicShaper.convertArabicBack('\uFBE8\uFBE9'), 'ىى');
+	assert.equal(PersianShaper.convertArabicBack('\uFBE8\uFBE9'), '\uFBE8\uFBE9');
+});
+
+test('mixed text round-trips without changing controls, marks or non-BMP characters', () => {
+	for (const shaper of [ArabicShaper, PersianShaper]) {
+		const text = 'A💡ب\u064E\u0651ب\u200Cلا\u200Dپ\u0000یى!';
+		assert.equal(shaper.convertArabicBack(shaper.convertArabic(text)), text);
+		assert.equal(shape(shaper, 'بل\u064E\u0651اب'), 'FE91 FEFC 064E 0651 FE8F');
+		assert.equal(shaper.convertArabic(''), '');
+		assert.equal(shaper.convertArabicBack(''), '');
+	}
 });
