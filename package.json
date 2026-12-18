@@ -1,12 +1,22 @@
 {
   "name": "arabic-persian-reshaper",
   "version": "1.0.1",
-  "description": "Node.js module for reshaping Right-To-Left (Arabic/Persian) charators in string",
+  "description": "Convert Arabic and Persian text to and from contextual Unicode presentation forms",
+  "type": "commonjs",
   "main": "index.js",
   "types": "index.d.ts",
+  "files": [
+    "index.js",
+    "ArabicShaper.js",
+    "PersianShaper.js",
+    "shaper.js",
+    "*.d.ts",
+    "charset.arabic.txt",
+    "CHANGELOG.md"
+  ],
   "scripts": {
     "test": "node --test",
-    "version": "standard-version"
+    "release": "commit-and-tag-version --npm-publish-hint \"echo Publishing via GitHub Actions\""
   },
   "repository": {
     "type": "git",
@@ -26,6 +36,6 @@
   },
   "homepage": "https://github.com/soimy/arabic-persian-reshaper#readme",
   "devDependencies": {
-    "standard-version": "^7.1.0"
+    "commit-and-tag-version": "^13.6.0"
   }
 }
