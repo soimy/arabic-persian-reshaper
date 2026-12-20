@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.1.1](https://github.com/soimy/arabic-persian-reshaper/compare/v1.1.0...v1.1.1) (2026-12-20)
+
+### Bug Fixes
+
+* shape alef wasla in Arabic and Persian ([#16](https://github.com/soimy/arabic-persian-reshaper/issues/16)) ([a2fe891](https://github.com/soimy/arabic-persian-reshaper/commit/a2fe8913356e04aa1db24a00b1f76fccf512ed27))
+
 ## [1.1.0](https://github.com/soimy/arabic-persian-reshaper/compare/v1.0.1...v1.1.0) (2026-12-18)
 
 ### Features
