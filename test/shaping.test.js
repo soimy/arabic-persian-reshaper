@@ -69,6 +69,15 @@ test('alef maksura takes its final form', () => {
 	assert.equal(shape(ArabicShaper, '\u0628\u0649'), 'FE91 FEF0');
 });
 
+test('both shapers join alef wasla only to the preceding letter', () => {
+	for (const shaper of [ArabicShaper, PersianShaper]) {
+		assert.equal(shape(shaper, '\u0671'), 'FB50');
+		assert.equal(shape(shaper, '\u0628\u0671'), 'FE91 FB51');
+		assert.equal(shape(shaper, '\u0671\u0628'), 'FB50 FE8F');
+		assert.equal(shaper.convertArabicBack('\uFB50\uFB51'), '\u0671\u0671');
+	}
+});
+
 test('a word shapes through the ligature', () => {
 	assert.equal(shape(ArabicShaper, '\u0633\u0644\u0627\u0645'), 'FEB3 FEFC FEE1');
 });
