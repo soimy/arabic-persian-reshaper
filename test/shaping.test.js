@@ -78,6 +78,15 @@ test('both shapers join alef wasla only to the preceding letter', () => {
 	}
 });
 
+test('both shapers give heh with yeh above its isolated and final forms', () => {
+	for (const shaper of [ArabicShaper, PersianShaper]) {
+		assert.equal(shape(shaper, '\u06C0'), 'FBA4');
+		assert.equal(shape(shaper, '\u0628\u06C0'), 'FE91 FBA5');
+		assert.equal(shape(shaper, '\u06C0\u0628'), 'FBA4 FE8F');
+		assert.equal(shaper.convertArabicBack('\uFBA4\uFBA5'), '\u06C0\u06C0');
+	}
+});
+
 test('a word shapes through the ligature', () => {
 	assert.equal(shape(ArabicShaper, '\u0633\u0644\u0627\u0645'), 'FEB3 FEFC FEE1');
 });
