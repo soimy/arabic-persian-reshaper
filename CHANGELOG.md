@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.1.2](https://github.com/soimy/arabic-persian-reshaper/compare/v1.1.1...v1.1.2) (2026-12-23)
+
+### Bug Fixes
+
+* give heh with yeh above its isolated and final forms ([#18](https://github.com/soimy/arabic-persian-reshaper/issues/18)) ([4b26337](https://github.com/soimy/arabic-persian-reshaper/commit/4b26337db938a845972859946b1038868f5cc7aa))
+
 ## [1.1.1](https://github.com/soimy/arabic-persian-reshaper/compare/v1.1.0...v1.1.1) (2026-12-20)
 
 ### Bug Fixes
